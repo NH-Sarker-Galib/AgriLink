@@ -1,11 +1,19 @@
 
 import axios from "axios";
 
+const API_BASE_URL =
+  import.meta.env.VITE_API_URL ||
+  "https://agrilink-marketplace.up.railway.app/api";
+
 const api = axios.create({
-  baseURL: "/api",
-  timeout: 15000,
+  baseURL: API_BASE_URL.replace(/\/+$/, ""),
+  timeout: 20000,
+  headers: {
+    Accept: "application/json",
+  },
 });
 
+// Request Interceptor
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem("token");
@@ -14,10 +22,13 @@ api.interceptors.request.use(
       config.headers.Authorization = `Bearer ${token}`;
     }
 
-    if (typeof FormData !== "undefined" && config.data instanceof FormData) {
+    if (
+      typeof FormData !== "undefined" &&
+      config.data instanceof FormData
+    ) {
       delete config.headers["Content-Type"];
       delete config.headers["content-type"];
-    } else if (config.data && !config.headers["Content-Type"]) {
+    } else if (config.data) {
       config.headers["Content-Type"] = "application/json";
     }
 
@@ -26,6 +37,7 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
+// Response Interceptor
 api.interceptors.response.use(
   (response) => response,
   (error) => {
